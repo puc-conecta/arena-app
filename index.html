@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena | Play in Rio. Meet new people.</title>
+<meta name="description" content="Find sports classes and events in Rio. Interactive demo of the Arena iOS app.">
+<meta name="theme-color" content="#FAF5EA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arena | Play in Rio. Meet new people.">
+<meta property="og:description" content="Find sports classes and events in Rio. Interactive demo of the Arena iOS app.">
+<meta property="og:url" content="https://puc-conecta.github.io/arena-app/">
+<meta property="og:image" content="https://raw.githubusercontent.com/puc-conecta/arena-app/main/Arena/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png">
+<style>
+:root{--cream:#FAF5EA;--green:#0F3D2E;--orange:#E8793A;--ink:#172421;--mint:#E4F0E7;--pending:#9A5A1E;--line:#d8d6cf}
+*{box-sizing:border-box}
+body{margin:0;background:#e6eadf;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;min-height:100dvh}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+h1:focus{outline:none}
+#phone{background:var(--cream);min-height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#app{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+#demo{font-size:12px;text-align:center;padding:8px 16px;background:var(--mint);color:var(--green);margin:0}
+@media(min-width:600px){body{display:grid;place-items:center;padding:24px}
+#phone{width:400px;height:min(844px,calc(100dvh - 48px));min-height:0;border-radius:44px;border:9px solid var(--ink)}}
+h1{font-size:24px;line-height:1.2;color:var(--green);margin:0}
+h2{font-size:17px;color:var(--green);margin:8px 0 0}
+p{margin:0}.s{font-size:13px}.b{font-weight:700}.g{color:var(--green);font-weight:600}.mut{color:#666}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.between{display:flex;justify-content:space-between;align-items:center}
+.center{text-align:center;justify-content:center}
+.back{font-size:14px;font-weight:500;color:var(--green);padding:8px 0;align-self:flex-start}
+.main{background:var(--orange);color:var(--ink);font-weight:600;font-size:17px;min-height:52px;border-radius:14px;width:100%;text-align:center;display:block;text-decoration:none;line-height:52px}
+.main:disabled{opacity:.5;cursor:default}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:12px;font-weight:600;color:var(--green);background:var(--mint);padding:4px 9px;border-radius:99px}
+.card{background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;overflow:hidden;overflow-wrap:anywhere}
+.act{padding:0;gap:0;width:100%;flex:none}.act>div:last-child{padding:12px;display:flex;flex-direction:column;gap:6px}
+.pic{height:120px;flex:none;background:linear-gradient(135deg,var(--green),var(--orange));display:grid;place-items:center;font-size:44px}
+.pic.big{height:180px;border-radius:14px}
+.chip{border:1px solid var(--ink);border-radius:99px;padding:8px 16px;font-size:13px;font-weight:600}.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg{border:1px solid var(--line);border-radius:8px;min-height:42px;background:#fff;text-align:center;font-weight:600}.seg[aria-pressed=true]{background:var(--green);color:#fff}
+label.f{font-size:13px;display:flex;flex-direction:column;gap:4px;justify-content:flex-end}
+label.f input{font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+form{display:flex;flex-direction:column;gap:12px}
+.ck{display:flex;gap:8px;align-items:center;font-size:13px}.ck input{width:20px;height:20px;accent-color:var(--green)}
+.info{display:flex;gap:10px}.info span{width:22px;text-align:center}
+.link{color:var(--green);font-weight:600;padding:6px 0}
+.check{width:68px;height:68px;border-radius:50%;background:var(--mint);color:var(--green);display:grid;place-items:center;font-size:30px;font-weight:700;margin:24px auto 0}
+hr{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}
+progress{width:100%;height:6px;accent-color:var(--green)}
+.hero{margin:auto 0;text-align:center}.hero svg{width:230px;max-width:80%}
+.hero h1{font-size:46px;font-weight:800;color:var(--ink);font-stretch:condensed;letter-spacing:-1.5px;margin-top:20px}
+.hero .row{margin-top:32px}.hero button{min-height:64px;border-radius:22px;text-align:center;font-weight:600;padding:8px 12px}
+dialog{border:0;border-radius:18px;padding:24px;width:min(340px,90vw);color:var(--ink);overflow-wrap:anywhere}dialog::backdrop{background:#0007}
+dialog .close{width:100%;min-height:44px;background:var(--mint);color:var(--green);font-weight:600;border-radius:10px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<div id="phone"><main id="app"></main><p id="demo">Interactive demo: sample data, no real payments, nothing is saved.</p></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>
+const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dlg');
+const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const person=(n,h,ok=true)=>({n,ok,t:Date.now()-h*36e5});
+let acts=[
+ {id:'1',name:'Beach volleyball class',type:'Class',sport:'Volleyball',level:'Beginner',date:'Saturday, November 28',time:'7:00–8:00 PM',short:'7:00 PM',place:'Posto 10, Ipanema',price:30,total:12,host:'Marina Costa',email:'marina@example.com',solo:true,
+  regs:[person('Lucas Silva',30),person('Ana Souza',26),person('Pedro Lima',20),person('Julia Rocha',15),person('Rafael Costa',10),person('Carla Dias',6),person('Jamie Lee',2,false),person('Alex Morgan',1)]},
+ {id:'2',name:'PUC group run',type:'Event',sport:'Running',level:'Beginner',date:'Sunday, November 29',time:'7:00–8:00 AM',short:'7:00 AM',place:'Lagoa',price:0,total:20,host:'PUC Running Club',email:'run@example.com',solo:true,
+  regs:[person('Bruno Alves',48),person('Marta Reis',44),person('Diego Nunes',40),person('Sofia Prado',36),person('Tom Becker',32)]}];
+let next=3, filter='All', kind='Class', guest='';
+const left=a=>Math.max(a.total-a.regs.length,0), money=a=>a.price?'R$ '+a.price:'Free', per=a=>a.price?`R$ ${a.price} per person`:'Free';
+const line=(...x)=>x.filter(Boolean).map(e).join(' · ');
+const back=(t,to)=>`<button class="back" data-go="${to}">‹ ${t}</button>`;
+const tag=t=>`<span class="tag">${e(t)}</span>`;
+const tags=a=>(a.solo?tag('Solo friendly'):'')+tag(a.level+' friendly');
+const pic=(a,c='')=>`<div class="pic ${c}" aria-hidden="true">${({volleyball:'🏐',running:'🏃'})[a.sport.toLowerCase()]||'🏟️'}</div>`;
+const info=(i,t)=>t?`<div class="info"><span aria-hidden="true">${i}</span>${e(t)}</div>`:'';
+const contact=a=>`<button class="link" data-contact="${a.id}">✉️ Contact organizer</button>`;
+const field=(n,l,p,x='')=>`<label class="f">${l}<input name="${n}" placeholder="${p}" ${x}></label>`;
+const summary=a=>`<p class="b">${e(a.name)}</p>`+[a.date,a.time,a.place].filter(Boolean).map(t=>`<p class="s">${e(t)}</p>`).join('');
+const logo=`<svg viewBox="0 0 140 120" role="img" aria-label="Arena logo"><clipPath id="c"><path d="M37.5 12 99.7 58 17 108Z"/></clipPath><g fill="#0F3D2E"><g clip-path="url(#c)"><path d="M0 10h140v22H0zM0 38h140v16H0zM0 60h140v16H0zM0 82h140v26H0z"/></g><rect x="5" y="40" width="16" height="5" rx="2.5"/><rect y="66" width="15" height="5" rx="2.5"/></g><circle cx="108" cy="58" r="20" fill="#E8793A"/><path transform="rotate(-25 108 58)" d="M88 58h40M108 38v40M94.67 43Q103 58 94.67 73M121.33 43Q113 58 121.33 73" fill="none" stroke="#0F3D2E" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+
+const V={
+home:()=>`<div class="hero">${logo}<h1>Play in Rio.</h1><p>Meet new people.</p><div class="row"><button style="background:var(--orange)" data-go="explore">Find a class or event</button><button style="background:var(--ink);color:var(--orange)" data-go="publish">List a class or event</button></div></div>`,
+explore:()=>back('Back to home','home')+`<p class="g">Arena</p><h1>Explore activities</h1><div class="tags">${['All','Events','Classes'].map(f=>`<button class="chip" data-filter="${f}" aria-pressed="${f==filter}">${f}</button>`).join('')}</div>`+
+ acts.filter(a=>filter=='All'||(filter=='Events')==(a.type=='Event')).map(a=>`<button class="card act" data-go="detail/${a.id}">${pic(a)}<div><p class="b">${e(a.name)}</p><p class="s">${line(a.short,a.place)}</p><div class="tags">${tags(a)}</div><div class="between"><span class="b">${money(a)}</span><span class="s g">${left(a)} spots left</span></div></div></button>`).join(''),
+detail:a=>back('Back to explore','explore')+pic(a,'big')+`<h1 class="center">${e(a.name)}</h1><div class="tags center">${tags(a)}</div>`+info('📍',a.place)+info('📅',a.date)+info('🕒',a.time)+info('🏷️',per(a))+`<p class="g">${left(a)} spots left</p><hr>`+info('👤','Hosted by '+a.host)+contact(a)+`<button class="main" data-go="join/${a.id}" ${left(a)?'':'disabled'}>${left(a)?'Join':'Full'}</button>`,
+join:a=>back('Back to '+a.type.toLowerCase(),'detail/'+a.id)+`<h1>Register for this ${a.type.toLowerCase()}</h1><div class="card"><p class="b">${e(a.name)}</p><p class="s">${line(a.short,a.place)}</p><div>${tag(per(a))}</div></div><form data-form="join" data-id="${a.id}">${field('name','Full name','Alex Morgan','required maxlength="80"')}${field('email','Email','alex@example.com','type="email" required maxlength="120"')}<button class="main" disabled>${a.price?'Continue to payment':'Continue'}</button></form>`,
+pay:a=>guest?back('Back to registration','join/'+a.id)+`<h1>${a.price?'Payment':'Confirm your spot'}</h1><div class="card">${summary(a)}<hr><div class="between"><span>Total</span><span class="b">${money(a)}</span></div></div><p class="s mut">${a.price?'Demo: you will not be charged':'Your spot is confirmed in the next step'}</p><button class="main" data-pay="${a.id}">${a.price?'Pay R$ '+a.price+' (demo)':'Confirm spot'}</button>`:V.join(a),
+done:a=>`<div class="check" aria-hidden="true">✓</div><h1 class="center">You're in!</h1><p class="s center">${a.price?`Demo payment · R$ ${a.price}`:'Spot confirmed'}</p><div class="card">${summary(a)}${contact(a)}</div><a class="main" target="_blank" rel="noopener" href="${e('https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:a.name,location:a.place,details:[a.date,a.time].filter(Boolean).join(' · ')}))}">Add to Google Calendar</a><button class="back" style="align-self:center" data-go="home">‹ Back to home</button>`,
+publish:()=>`<div class="between"><span class="g">Arena</span><button class="link s" data-go="manage">Manage registrations</button></div>`+back('Back to home','home')+`<h1>List a class or event</h1><form data-form="publish"><div class="row">${['Class','Event'].map(k=>`<button type="button" class="seg" data-kind="${k}" aria-pressed="${k==kind}">${k}</button>`).join('')}</div>${field('name','Activity name','Beach volleyball class','required maxlength="80"')}<div class="row">${field('sport','Sport','Volleyball','maxlength="40"')}${field('level','Level','Beginner','maxlength="40"')}</div>${field('when','Date &amp; time','November 28 · 7:00–8:00 PM','maxlength="80"')}${field('place','Meeting point','Posto 10, Ipanema','required maxlength="80"')}<div class="row">${field('price','Price per person (R$)','30','type="number" min="0" max="9999" step="1"')}${field('total','Total spots','12','type="number" min="1" max="9999" step="1" required')}</div><div class="row">${field('host','Organizer name','Marina Costa','maxlength="80"')}${field('org','Organization (optional)','—','maxlength="80"')}</div>${field('email','Contact email','marina@example.com','type="email" required maxlength="120"')}<label class="ck"><input type="checkbox" name="solo" checked>People can join without a partner</label><button class="main" disabled>Publish</button></form>`,
+published:a=>`<div class="check" aria-hidden="true">✓</div><h1 class="center">Your ${a.type.toLowerCase()} is published!</h1><div class="card">${summary(a)}</div><button class="main" data-go="manage">View registrations</button><button class="back" style="align-self:center" data-go="explore">See it in Explore</button>`,
+manage:()=>back('Back to home','home')+`<h1>Manage registrations</h1>`+acts.map(a=>`<div class="card"><p class="b">${e(a.name)}</p><p class="s">${a.regs.length} of ${a.total} spots filled</p><progress aria-label="Spots filled" value="${a.regs.length}" max="${a.total}"></progress><p class="s g">${left(a)} spots left</p></div>`).join('')+`<h2>Recent registrations</h2>`+acts.flatMap(a=>a.regs.map(r=>({...r,a:a.name}))).sort((x,y)=>y.t-x.t).slice(0,10).map(r=>{const s=r.ok?'var(--green)':'var(--pending)';return `<div class="card"><p class="b">${e(r.n)}</p><p class="s mut">${e(r.a)}</p><p class="s" style="color:${s}">Registration: ${r.ok?'Confirmed':'Pending'}</p><p class="s" style="color:${s}">Payment: ${r.ok?'Paid':'Pending'}</p></div>`}).join('')
+};
+const needs=['detail','join','pay','done','published'];
+const go=r=>{ if(location.hash.slice(1)===r) render(); else location.hash=r };
+function render(){
+ const [r,id]=(location.hash.slice(1)||'home').split('/'), a=acts.find(x=>x.id==id);
+ app.innerHTML=!Object.hasOwn(V,r)?V.home():needs.includes(r)?(a?V[r](a):V.explore()):V[r]();
+ app.scrollTop=0; scrollTo(0,0);
+ const h=$('h1'); if(h&&started){h.tabIndex=-1;h.focus({preventScroll:true})}
+ started=true;
+}
+let started=false;
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button'); if(!b) return; const d=b.dataset;
+ if(d.go) go(d.go);
+ else if(d.filter){filter=d.filter;render();$(`[data-filter="${filter}"]`).focus()}
+ else if(d.kind){kind=d.kind;document.querySelectorAll('[data-kind]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.kind==kind))}
+ else if(d.contact){const a=acts.find(x=>x.id==d.contact);dlg.innerHTML=`<h2 id="dt" style="margin-top:0">Contact organizer</h2><p>${e(a.host)}</p><a class="link" href="mailto:${e(encodeURIComponent(a.email))}">${e(a.email)}</a><button class="close" data-close="1">Close</button>`;dlg.showModal()}
+ else if(d.close) dlg.close();
+ else if(d.pay){const a=acts.find(x=>x.id==d.pay);if(!guest||!left(a))return;a.regs.push(person(guest,0));guest='';history.replaceState(null,'','#done/'+a.id);render()}
+});
+document.addEventListener('input',ev=>{const f=ev.target.closest('form');if(f)f.querySelector('.main').disabled=!f.checkValidity()||[...f.querySelectorAll('[required]')].some(i=>!i.value.trim())});
+document.addEventListener('submit',ev=>{
+ ev.preventDefault();const f=ev.target,v=Object.fromEntries([...new FormData(f)].map(([k,x])=>[k,x.trim()]));
+ if(f.dataset.form=='join'){guest=v.name;go('pay/'+f.dataset.id);return}
+ const [date='',time='']=v.when.split('·').map(x=>x.trim());
+ const a={id:String(next++),name:v.name,type:kind,sport:v.sport||'Sport',level:v.level||'All levels',date,time,short:time.split('–')[0],place:v.place,price:+v.price||0,total:+v.total,host:v.host||'Organizer',email:v.email,solo:!!v.solo,regs:[]};
+ acts.unshift(a);filter='All';history.replaceState(null,'','#published/'+a.id);render();
+});
+addEventListener('hashchange',()=>{if(dlg.open)dlg.close();render()});
+render();
+</script>
+</body>
+</html>
