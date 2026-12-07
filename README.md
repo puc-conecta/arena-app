@@ -18,7 +18,7 @@ App iOS que conecta quem quer praticar esportes a professores e organizadores de
 
 ## Status
 
-Versão funcional em fase de testes, ainda não publicada na App Store.
+Protótipo funcional em fase de testes, ainda não publicada na App Store.
 
 ## Sobre o projeto
 
